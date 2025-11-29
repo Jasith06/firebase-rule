@@ -1,0 +1,443 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    
+    "users": {
+      "$userId": {
+        ".read": "auth != null && auth.uid == $userId",
+        ".write": "auth != null && auth.uid == $userId",
+        ".validate": "auth != null && auth.uid == $userId",
+        
+        "profile": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          
+          "name": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 100)"
+          },
+          "email": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 254)"
+          },
+          "phoneNumber": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 20)"
+          },
+          "businessName": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 100)"
+          },
+          "businessAddress": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 200)"
+          },
+          "taxId": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 30)"
+          },
+          "userId": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid && newData.val() == $userId)"
+          },
+          "createdAt": {
+            ".validate": "!newData.exists() || newData.isString()"
+          },
+          "updatedAt": {
+            ".validate": "!newData.exists() || newData.isString()"
+          }
+        },
+        
+        "products": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          ".indexOn": ["name", "category", "expiryDate"],
+          
+          "$productId": {
+            ".validate": "auth != null && auth.uid == $userId",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "productCode": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 50"
+            },
+            "price": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "wholesalePrice": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "quantity": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "lowStockThreshold": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "category": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 50)"
+            },
+            "manufacturer": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 100)"
+            },
+            "manufactureDate": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "expiryDate": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "barcode": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 100)"
+            },
+            "description": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 500)"
+            },
+            "userId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid && newData.val() == $userId)"
+            },
+            "createdAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "updatedAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            }
+          }
+        },
+        
+        "sales": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          ".indexOn": ["saleDate", "customerEmail", "totalAmount"],
+          
+          "$saleId": {
+            ".validate": "auth != null && auth.uid == $userId",
+            "customerEmail": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 254)"
+            },
+            "customerName": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 100)"
+            },
+            "totalAmount": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "profit": {
+              ".validate": "!newData.exists() || (newData.isNumber())"
+            },
+            "taxAmount": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "discountAmount": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "paymentMethod": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 50)"
+            },
+            "saleDate": {
+              ".validate": "newData.isString()"
+            },
+            "status": {
+              ".validate": "newData.isString() && (newData.val() == 'completed' || newData.val() == 'pending' || newData.val() == 'cancelled')"
+            },
+            "items": {
+              ".validate": "newData.hasChildren()",
+              "$itemId": {
+                "productId": {
+                  ".validate": "newData.isString() && newData.val().length > 0"
+                },
+                "name": {
+                  ".validate": "newData.isString() && newData.val().length > 0"
+                },
+                "quantity": {
+                  ".validate": "newData.isNumber() && newData.val() > 0"
+                },
+                "price": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0"
+                },
+                "wholesalePrice": {
+                  ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+                }
+              }
+            },
+            "userId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid && newData.val() == $userId)"
+            },
+            "createdAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            }
+          }
+        },
+        
+        "customers": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          ".indexOn": ["email", "name"],
+          
+          "$customerId": {
+            ".validate": "auth != null && auth.uid == $userId",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "email": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 254)"
+            },
+            "phone": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 20)"
+            },
+            "address": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 200)"
+            },
+            "totalPurchases": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "lastPurchaseDate": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "userId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid && newData.val() == $userId)"
+            },
+            "createdAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "updatedAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            }
+          }
+        },
+        
+        "alerts": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          ".indexOn": ["timestamp", "type", "read"],
+          
+          "$alertId": {
+            ".validate": "auth != null && auth.uid == $userId",
+            "message": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+            },
+            "timestamp": {
+              ".validate": "newData.isString()"
+            },
+            "productId": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "severity": {
+              ".validate": "!newData.exists() || (newData.isString() && (newData.val() == 'low' || newData.val() == 'medium' || newData.val() == 'high' || newData.val() == 'critical'))"
+            },
+            "type": {
+              ".validate": "newData.isString() && (newData.val() == 'low_stock' || newData.val() == 'expiry' || newData.val() == 'system')"
+            },
+            "read": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "acknowledged": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "userId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val() == auth.uid && newData.val() == $userId)"
+            }
+          }
+        },
+        
+        "settings": {
+          ".read": "auth != null && auth.uid == $userId",
+          ".write": "auth != null && auth.uid == $userId",
+          ".validate": "auth != null && auth.uid == $userId",
+          
+          "notifications": {
+            "lowStockAlerts": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "expiryAlerts": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "salesReports": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            },
+            "updatedAt": {
+              ".validate": "!newData.exists() || newData.isString()"
+            }
+          },
+          
+          "tax": {
+            "rate": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 100)"
+            },
+            "inclusive": {
+              ".validate": "!newData.exists() || newData.isBoolean()"
+            }
+          },
+          
+          "inventory": {
+            "defaultLowStockThreshold": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "expiryAlertDays": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            }
+          },
+          
+          "updatedAt": {
+            ".validate": "!newData.exists() || newData.isString()"
+          }
+        }
+      }
+    },
+    
+    "analytics": {
+      "$userId": {
+        ".read": "auth != null && auth.uid == $userId",
+        ".write": "auth != null && auth.uid == $userId",
+        ".validate": "auth != null && auth.uid == $userId",
+        
+        "daily": {
+          "$date": {
+            ".validate": "auth != null && auth.uid == $userId && $date.matches(/^\\d{4}-\\d{2}-\\d{2}$/)",
+            "totalSales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "totalProfit": {
+              ".validate": "!newData.exists() || (newData.isNumber())"
+            },
+            "itemsSold": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "transactions": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "topProducts": {
+              ".validate": "!newData.exists() || newData.hasChildren()"
+            }
+          }
+        },
+        
+        "weekly": {
+          "$week": {
+            ".validate": "auth != null && auth.uid == $userId && $week.matches(/^\\d{4}-W\\d{2}$/)",
+            "totalSales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "totalProfit": {
+              ".validate": "!newData.exists() || (newData.isNumber())"
+            },
+            "averageDailySales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "growthPercentage": {
+              ".validate": "!newData.exists() || newData.isNumber()"
+            }
+          }
+        },
+        
+        "monthly": {
+          "$month": {
+            ".validate": "auth != null && auth.uid == $userId && $month.matches(/^\\d{4}-\\d{2}$/)",
+            "totalSales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "totalProfit": {
+              ".validate": "!newData.exists() || (newData.isNumber())"
+            },
+            "averageDailySales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "topCategories": {
+              ".validate": "!newData.exists() || newData.hasChildren()"
+            }
+          }
+        },
+        
+        "yearly": {
+          "$year": {
+            ".validate": "auth != null && auth.uid == $userId && $year.matches(/^\\d{4}$/)",
+            "totalSales": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0)"
+            },
+            "totalProfit": {
+              ".validate": "!newData.exists() || (newData.isNumber())"
+            },
+            "bestMonth": {
+              ".validate": "!newData.exists() || newData.isString()"
+            },
+            "yearOverYearGrowth": {
+              ".validate": "!newData.exists() || newData.isNumber()"
+            }
+          }
+        }
+      }
+    },
+    
+    "system": {
+      ".read": "auth != null",
+      ".validate": "auth != null",
+      
+      "version": {
+        ".read": "auth != null",
+        ".write": false
+      },
+      
+      "maintenance": {
+        ".read": "auth != null",
+        ".write": false
+      },
+      
+      "announcements": {
+        ".read": "auth != null",
+        ".write": false,
+        
+        "$announcementId": {
+          "title": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "message": {
+            ".validate": "newData.isString() && newData.val().length <= 1000"
+          },
+          "timestamp": {
+            ".validate": "newData.isString()"
+          },
+          "priority": {
+            ".validate": "newData.isString() && (newData.val() == 'low' || newData.val() == 'medium' || newData.val() == 'high')"
+          }
+        }
+      }
+    },
+    
+    "qr_scanner": {
+      "$userId": {
+        ".read": "auth != null && auth.uid == $userId",
+        ".write": "auth != null && auth.uid == $userId",
+        ".validate": "auth != null && auth.uid == $userId",
+        
+        "current_session": {
+          ".validate": "auth != null && auth.uid == $userId",
+          "active": {
+            ".validate": "!newData.exists() || newData.isBoolean()"
+          },
+          "items": {
+            ".validate": "newData.hasChildren()",
+            "$itemId": {
+              "productId": {
+                ".validate": "newData.isString() && newData.val().length > 0"
+              },
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0"
+              },
+              "quantity": {
+                ".validate": "newData.isNumber() && newData.val() > 0"
+              },
+              "price": {
+                ".validate": "newData.isNumber() && newData.val() >= 0"
+              },
+              "scannedAt": {
+                ".validate": "newData.isString()"
+              }
+            }
+          },
+          "startedAt": {
+            ".validate": "newData.isString()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isString()"
+          }
+        }
+      }
+    }
+  }
+}
